@@ -1,0 +1,23 @@
+[page 1]
+Member Payments and Procurement Policy
+Synthetic training document.
+1. Procurement
+The cooperative buys notified crops from members at the cooperative procurement rate in the 
+msp_procurement table. Produce must meet basic quality (FAQ) standards: clean, dry, and within 
+moisture limits.
+2. Payment timeline
+Payment is sent to the member’s bank account within 7 days of procurement. The ledger shows 
+“payment pending release” until the money is sent.
+3. Deductions
+Before payment, the cooperative may deduct:
+1. Input purchases on member credit.
+2. Cold storage rent due.
+3. Any overdue KCC instalment, only if the member signed the deduction consent form.
+Each deduction appears as a separate ledger line.
+4. Member account balance
+The member_account_balance_rs in the ledger is the running total of payments to the member 
+minus deductions. A positive balance is money the cooperative has credited or owes to the 
+member.
+5. Disputes
+A member who disagrees with a payment or deduction raises it with the field officer. The 
+finance desk replies within 7 working days.

@@ -1,0 +1,75 @@
+{
+  "generatedAt": "2026-12-04T19:54:26.671+05:30",
+  "generatedOnPlatform": "win32",
+  "projectType": "webapp",
+  "devServer": {
+    "command": "pnpm",
+    "args": ["run", "dev"],
+    "cwd": ".",
+    "url": "http://localhost:3000/",
+    "readyTimeoutSeconds": 120
+  },
+  "setup": [
+    {
+      "command": "pnpm",
+      "args": ["install", "--frozen-lockfile"],
+      "cwd": ".",
+      "timeoutSeconds": 600
+    }
+  ],
+  "assertions": [
+    {
+      "name": "production-build",
+      "kind": "process",
+      "command": "pnpm",
+      "args": ["run", "build"],
+      "cwd": ".",
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 300
+    },
+    {
+      "name": "tests-pass",
+      "kind": "process",
+      "command": "pnpm",
+      "args": ["test"],
+      "cwd": ".",
+      "verificationMethod": "test-results",
+      "expected": "0",
+      "timeoutSeconds": 300
+    },
+    {
+      "name": "home-page-200",
+      "kind": "http-probe",
+      "startCommand": "pnpm",
+      "startArgs": ["run", "dev"],
+      "cwd": ".",
+      "url": "http://localhost:3000/",
+      "verificationMethod": "http-status",
+      "expected": "200",
+      "timeoutSeconds": 120
+    },
+    {
+      "name": "session-api-requires-sign-in",
+      "kind": "http-probe",
+      "startCommand": "pnpm",
+      "startArgs": ["run", "dev"],
+      "cwd": ".",
+      "url": "http://localhost:3000/api/session",
+      "verificationMethod": "http-status",
+      "expected": "401",
+      "timeoutSeconds": 120
+    },
+    {
+      "name": "dashboard-api-requires-sign-in",
+      "kind": "http-probe",
+      "startCommand": "pnpm",
+      "startArgs": ["run", "dev"],
+      "cwd": ".",
+      "url": "http://localhost:3000/api/dashboard",
+      "verificationMethod": "http-status",
+      "expected": "401",
+      "timeoutSeconds": 120
+    }
+  ]
+}

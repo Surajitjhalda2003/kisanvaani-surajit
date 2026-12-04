@@ -1,0 +1,28 @@
+[page 1]
+Paddy Crop Protection Guide — Tamil Nadu and Telangana
+Synthetic training document. Product names and doses are fictional and are not real 
+farming advice.
+1. Blast
+Local names: kulai noi (Tamil).
+Signs: Spindle-shaped spots on leaves with grey centres and brown edges. At heading, the neck 
+of the panicle turns black and breaks (“neck blast”). Spreads fast in cloudy, humid weather with 
+night temperatures of 20 to 24 °C.
+Control:
+1. Avoid excess nitrogen. Split urea into 3 doses.
+2. At first signs, spray Tebucarb 25 EC. Use the dose in the dose_limits table. Stop 21 days 
+before harvest.
+2. Brown planthopper
+Local names: pugaiyaan (Tamil).
+Signs: Brown insects at the base of the plant. Circular patches of dried plants (“hopper burn”).
+Control:
+1. Drain the field for 3 to 4 days.
+2. Make alleys of 30 cm every 2 metres for air flow.
+3. If more than 10 hoppers per hill, spray Imidrin 17.8 SL at the base of the plant. Use the 
+dose in the dose_limits table.
+3. Sheath blight
+Signs: Oval grey-green spots on the leaf sheath near the water line, later with brown borders.
+Control: Spray Hexaprozole 5 SC. Use the dose in the dose_limits table.
+4. Water and harvest
+• Keep 2 to 5 cm of water until 10 days before harvest, then drain.
+• Harvest when 80% of grains in the panicle are straw-coloured.
+• Dry grain to 14% moisture before selling to the cooperative.

@@ -1,0 +1,20 @@
+[page 1]
+Crop Insurance — How to Claim
+Synthetic training document modelled loosely on a government crop insurance scheme. Rules and timelines here are not official.
+1. Who is covered
+All members with a crop loan are enrolled automatically for the season’s notified crops, unless they opted out in writing. Others can enrol at the cooperative office before the season’s cut-off date.
+2. Report a loss within 72 hours
+For local losses (hailstorm, flooding of a field, unseasonal heavy rain, pest attack), report the loss within 72 hours of it happening:
+through the field officer,
+at the cooperative office, or
+through the KisanVaani assistant, which creates a ticket for the field officer.
+A loss reported after 72 hours may be rejected.
+3. What happens next
+4. Claim statuses
+submitted — loss reported, survey not done.
+under_survey — survey scheduled or in progress.
+approved — amount fixed, payment pending.
+paid — money sent to the bank account.
+rejected — see the reason. The farmer can appeal within 15 days through the field officer.
+5. What the assistant may and may not say
+The assistant may tell a farmer their claim status, approved amount and payment date from records. It must not promise an amount before approval, and it must send any dispute or appeal to a field officer.

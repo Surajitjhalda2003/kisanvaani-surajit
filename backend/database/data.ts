@@ -1,0 +1,175 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { type Row, parseCsv } from './csv';
+
+const DATA_DIR = process.env.KISANVAANI_DATA_DIR ?? path.resolve(process.cwd(), '..', 'data');
+
+/** "Today" for the bundled data snapshot. Override with KISANVAANI_REFERENCE_DATE. */
+export const REFERENCE_DATE = process.env.KISANVAANI_REFERENCE_DATE ?? '2026-12-01';
+
+export interface PriceRecord {
+  date: string;
+  state: string;
+  mandi: string;
+  commodity: string;
+  unit: string;
+  min_price: number;
+  max_price: number;
+  modal_price: number;
+  stale_test?: boolean;
+}
+
+export interface WeatherDay {
+  date: string;
+  rain_probability_pct: number;
+  rain_mm: number;
+  temp_min_c: number;
+  temp_max_c: number;
+  humidity_pct: number;
+  wind_kmph: number;
+}
+
+export interface WeatherForecast {
+  district: string;
+  state: string;
+  fetched_at: string;
+  forecast: WeatherDay[];
+}
+
+export interface KnowledgeChunk {
+  source: string;
+  page: number;
+  text: string;
+  lower: string;
+}
+
+export interface Tables {
+  farmers: Row[];
+  staff: Row[];
+  loans: Row[];
+  orders: Row[];
+  ledger: Row[];
+  claims: Row[];
+  depots: Row[];
+  depotInventory: Row[];
+  coldStorage: Row[];
+  chemicals: Row[];
+  doseLimits: Row[];
+  mandiPrices: Row[];
+  msp: Row[];
+  subsidyApplications: Row[];
+}
+
+function readCsv(file: string): Row[] {
+  return parseCsv(fs.readFileSync(path.join(DATA_DIR, file), 'utf8'));
+}
+
+function readJson<T>(file: string): T {
+  return JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf8')) as T;
+}
+
+let tablesCache: Tables | null = null;
+
+export function tables(): Tables {
+  tablesCache ??= {
+    farmers: readCsv('structured/farmers.csv'),
+    staff: readCsv('structured/staff.csv'),
+    loans: readCsv('structured/loans.csv'),
+    orders: readCsv('structured/orders.csv'),
+    ledger: readCsv('structured/ledger.csv'),
+    claims: readCsv('structured/insurance_claims.csv'),
+    depots: readCsv('structured/depots.csv'),
+    depotInventory: readCsv('structured/depot_inventory.csv'),
+    coldStorage: readCsv('structured/cold_storage.csv'),
+    chemicals: readCsv('structured/chemicals.csv'),
+    doseLimits: readCsv('structured/dose_limits.csv'),
+    mandiPrices: readCsv('structured/mandi_prices.csv'),
+    msp: readCsv('structured/msp_procurement.csv'),
+    subsidyApplications: readCsv('structured/subsidy_applications.csv'),
+  };
+  return tablesCache;
+}
+
+let feedCache: PriceRecord[] | null = null;
+
+export function priceFeed(): PriceRecord[] {
+  feedCache ??= readJson<{ records: PriceRecord[] }>('feeds/prices_latest.json').records;
+  return feedCache;
+}
+
+export function weatherOn(district: string, date: string): WeatherDay | null {
+  const file = path.join(DATA_DIR, 'feeds', 'weather', `${district.toLowerCase()}.json`);
+  if (!fs.existsSync(file)) return null;
+  const forecast = JSON.parse(fs.readFileSync(file, 'utf8')) as WeatherForecast;
+  return forecast.forecast.find((day) => day.date === date) ?? null;
+}
+
+export function addDays(isoDate: string, days: number): string {
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export function daysBetween(from: string, to: string): number {
+  return (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000;
+}
+
+function walk(directory: string): string[] {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(directory, entry.name);
+    return entry.isDirectory() ? walk(full) : [full];
+  });
+}
+
+const CHUNK_CHARACTERS = 700;
+let knowledgeCache: KnowledgeChunk[] | null = null;
+
+export function knowledgeChunks(): KnowledgeChunk[] {
+  if (knowledgeCache) return knowledgeCache;
+  const root = path.join(DATA_DIR, 'knowledge');
+  const chunks: KnowledgeChunk[] = [];
+
+  for (const file of walk(root).filter((name) => /\.(md|txt)$/.test(name))) {
+    const source = path.relative(root, file).split(path.sep).join('/');
+    let raw = fs.readFileSync(file, 'utf8');
+    if (raw.startsWith('---')) raw = raw.replace(/^---[\s\S]*?\n---\s*/, '');
+
+    let page = 1;
+    let buffer = '';
+    const flush = () => {
+      const text = buffer.trim();
+      if (text) chunks.push({ source, page, text, lower: text.toLowerCase() });
+      buffer = '';
+    };
+
+    for (const block of raw.split(/\n\s*\n/)) {
+      const marker = block.match(/\[page (\d+)\]/);
+      if (marker) {
+        flush();
+        page = Number(marker[1]);
+      }
+      const text = block.replace(/\[page \d+\]/g, '').trim();
+      if (!text) continue;
+      if (buffer.length + text.length > CHUNK_CHARACTERS) flush();
+      buffer += buffer ? `\n${text}` : text;
+    }
+    flush();
+  }
+
+  knowledgeCache = chunks;
+  return chunks;
+}
+
+export function searchKnowledge(query: string, limit = 1): KnowledgeChunk[] {
+  const terms = query
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((term) => term.length >= 3);
+  if (terms.length === 0) return [];
+  return knowledgeChunks()
+    .map((chunk) => ({ chunk, score: terms.filter((term) => chunk.lower.includes(term)).length }))
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((item) => item.chunk);
+}

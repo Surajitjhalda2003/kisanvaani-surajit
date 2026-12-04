@@ -1,0 +1,27 @@
+[page 1]
+Circular 2026/DRIP/11 — Drip and Sprinkler Subsidy (revised)
+Date: 10 September 2026 Effective from: 1 October 2026
+Synthetic training document. Not a real government circular. This circular replaces Circular 
+2025/DRIP/07 for all applications made on or after 1 October 2026.
+1. Subsidy rates
+Farmer category Subsidy (% of unit cost)
+Small and marginal (up to 5 acres) 55%
+Other farmers 45%
+The unit cost used to calculate subsidy is capped at Rs 60,000 per acre.
+Example: a marginal farmer installing drip on 2 acres gets 55% × Rs 60,000 × 2 = Rs 66,000.
+2. Area limit
+Subsidy is given for up to 5 acres per farmer, once every 7 years for the same land.
+3. Eligibility
+• Member farmers with land in their own name, or a registered lease of at least 5 years.
+• Farmers who received drip subsidy for the same land in the last 7 years are not eligible.
+4. Documents
+1. Land record (7/12 extract, patta or khasra).
+2. Aadhaar-linked bank account.
+3. Quotation from an approved drip supplier.
+4. Water source proof (well, borewell or canal permission).
+5. Process and timeline
+1. Apply at the cooperative office or through the field officer.
+2. Field inspection within 15 days.
+3. Approval letter within 30 days of inspection.
+4. Install within 90 days of approval.
+5. Subsidy paid to the bank account within 30 days after the installation check.

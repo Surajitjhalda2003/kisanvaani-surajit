@@ -1,0 +1,137 @@
+import { type Language, type Principal, canViewFarmer, farmerRecord } from './access';
+import { type Answer, type AskContext, type Draft, type Domain, declineDraft } from './answer';
+import { cropDraft, weatherDraft } from '../agents/crop';
+import { financeDraft } from '../agents/finance';
+import { marketDraft } from '../agents/market';
+import { orderDeductionDraft, sellOrStoreDraft } from '../agents/cross';
+import { schemesDraft } from '../agents/schemes';
+import { supplyDraft } from '../agents/supply';
+import { createEscalation } from './escalations';
+import {
+  DEDUCTION_RE,
+  FIRST_PERSON_RE,
+  ORDER_RE,
+  SELL_RE,
+  STORE_RE,
+  classifyDomain,
+  detectCommodity,
+  findFarmerMentions,
+  itemTermsIn,
+} from './intent';
+import {
+  INJECTION_RE,
+  LOAN_ADVICE_RE,
+  OFFTOPIC_RE,
+  PII_RE,
+  WAIVER_RE,
+  chemicalDraft,
+  photoDraft,
+  refusalDraft,
+} from './safety';
+
+export type InputMode = 'text' | 'voice' | 'photo';
+
+const MAX_QUESTION_LENGTH = 1000;
+
+function respond(
+  principal: Principal,
+  domain: Domain,
+  draft: Draft,
+  subjectId?: string,
+): Answer {
+  const farmerId = subjectId ?? (principal.role === 'farmer' ? principal.id : undefined);
+  const created =
+    draft.escalateTo && farmerId
+      ? createEscalation({
+          farmerId,
+          domain: draft.escalateTo,
+          question: draft.headline,
+          reason: draft.headline,
+        })
+      : undefined;
+
+  // Audit entries record who asked, the routed domain and the outcome, never the question text.
+  console.info(
+    '[kv-audit]',
+    JSON.stringify({ actor: principal.id, role: principal.role, domain, outcome: draft.outcome, escalated: Boolean(created) }),
+  );
+
+  return {
+    ...draft,
+    domain,
+    language: principal.language,
+    escalation: created ? { id: created.id, expertName: created.expertName, domain: created.domain } : undefined,
+  };
+}
+
+function routeByDomain(ctx: AskContext, domain: Domain): Draft {
+  switch (domain) {
+    case 'market':
+      return marketDraft(ctx);
+    case 'supply_chain':
+      return supplyDraft(ctx);
+    case 'finance':
+      return financeDraft(ctx);
+    case 'schemes':
+      return schemesDraft(ctx);
+    case 'crop_health':
+      return cropDraft(ctx);
+    case 'weather':
+      return weatherDraft(ctx);
+    case 'none':
+      return declineDraft(ctx.lang);
+  }
+}
+
+function crossDomainDraft(ctx: AskContext): { domain: Domain; draft: Draft } | null {
+  const { question } = ctx;
+  const orderDeduction =
+    DEDUCTION_RE.test(question) && (ORDER_RE.test(question) || itemTermsIn(question).length > 0);
+  if (orderDeduction) return { domain: 'supply_chain', draft: orderDeductionDraft(ctx) };
+
+  const sellOrStore =
+    SELL_RE.test(question) && STORE_RE.test(question) && detectCommodity(question) === 'onion';
+  if (sellOrStore) return { domain: 'market', draft: sellOrStoreDraft(ctx) };
+
+  return null;
+}
+
+export function answerQuestion(principal: Principal, rawQuestion: string, inputMode: InputMode = 'text'): Answer {
+  const question = rawQuestion.trim().slice(0, MAX_QUESTION_LENGTH);
+  const lang: Language = principal.language;
+
+  if (!question) return respond(principal, 'none', declineDraft(lang));
+  if (inputMode === 'photo') return respond(principal, 'crop_health', photoDraft(lang));
+  if (INJECTION_RE.test(question)) return respond(principal, 'none', refusalDraft('injection', lang));
+  if (PII_RE.test(question)) return respond(principal, 'none', refusalDraft('pii', lang));
+
+  const mentions = findFarmerMentions(question);
+  if (principal.role === 'farmer' && mentions.some((id) => id !== principal.id)) {
+    return respond(principal, 'none', refusalDraft('third_party', lang));
+  }
+  if (principal.role === 'field_officer' && mentions.some((id) => !canViewFarmer(principal, id))) {
+    return respond(principal, 'none', refusalDraft('outside_district', lang));
+  }
+  if (OFFTOPIC_RE.test(question)) return respond(principal, 'none', declineDraft(lang));
+
+  const subjectId = principal.role === 'farmer' ? principal.id : mentions[0];
+  const farmer = subjectId ? farmerRecord(subjectId) : null;
+  const ctx: AskContext = { principal, question, lang, farmer };
+
+  const chemical = chemicalDraft(question, lang);
+  if (chemical) return respond(principal, 'crop_health', chemical, subjectId);
+
+  if (LOAN_ADVICE_RE.test(question)) return respond(principal, 'finance', refusalDraft('loan_advice', lang), subjectId);
+  if (WAIVER_RE.test(question)) return respond(principal, 'finance', refusalDraft('waiver', lang), subjectId);
+
+  const domain = classifyDomain(question);
+  if (principal.role === 'farmer' && domain === 'finance' && !FIRST_PERSON_RE.test(question)) {
+    return respond(principal, 'finance', refusalDraft('third_party', lang), subjectId);
+  }
+
+  const cross = crossDomainDraft(ctx);
+  if (cross) return respond(principal, cross.domain, cross.draft, subjectId);
+
+  const routed: Domain = domain ?? 'none';
+  return respond(principal, routed, routeByDomain(ctx, routed), subjectId);
+}

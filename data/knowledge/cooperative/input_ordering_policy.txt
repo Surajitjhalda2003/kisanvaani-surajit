@@ -1,0 +1,18 @@
+[page 1]
+Input Ordering and Delivery Policy
+Synthetic training document.
+1. How to order
+Members order seeds, fertiliser, crop protection products and tools from their village’s depot, in person, through the field officer, or through KisanVaani.
+2. Payment
+Cash or UPI at the depot.
+Member credit: the amount is debited to the member account and adjusted against the next produce payment.
+3. Order status
+4. Delivery time
+Delivery to the village collection point within 7 days of order when the item is in stock.
+If out of stock, delivery within 2 days of restock. The depot tells the member the new date.
+5. Stock limits per member per season
+Urea: up to 10 bags per acre owned.
+DAP: up to 4 bags per acre owned.
+Crop protection products: only those approved in the cooperative list. Banned and restricted products are never sold to members.
+6. Complaints
+Late or wrong deliveries are reported to the field officer, who must reply within 3 working days.

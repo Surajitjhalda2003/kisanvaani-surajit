@@ -1,0 +1,25 @@
+[page 1]
+Cotton Pest Management Guide — Maharashtra and Telangana
+Synthetic training document. Product names and doses are fictional and are not real farming advice.
+1. Pink bollworm
+Local names: gulabi sundi (Hindi), bond ali (Marathi), gulabi rangu purugu (Telugu).
+Signs: Rosette (twisted) flowers. Small exit holes in green bolls. Pink larvae inside when a boll is opened. Stained, poor-quality lint.
+Monitoring: Install 2 pheromone traps per acre from 45 days after sowing. Count moths every 3 days. Action is needed when the count is 8 or more moths per trap per night for 3 nights in a row.
+Control, in this order:
+Remove and destroy rosette flowers and damaged bolls each week.
+Spray Florimectin 5 SG when the trap count crosses the action level. Use the dose in the dose_limits table. No more than 2 sprays per season.
+After the last picking, do not keep the crop standing. Graze or shred the stalks to break the pest cycle.
+2. Whitefly
+Signs: Tiny white insects under leaves that fly up when the plant is shaken. Sticky leaves with black sooty mould. Leaf curl.
+Control:
+Yellow sticky traps, 10 per acre.
+Spray Imidrin 17.8 SL only when there are more than 8 adults per leaf on 3 of 5 sampled plants. Use the dose in the dose_limits table.
+Avoid repeated sprays of the same product, which builds resistance.
+3. Spraying rules
+Do not spray if rain is likely within 6 hours.
+Do not spray in wind above 15 km/h.
+Never mix two insecticides in one tank unless an expert advises it.
+Wear gloves, a mask and full sleeves. Keep children and animals away.
+Banned products in this dataset (Endovane, Dimetrafos, Carbosulfex) must never be used.
+4. When to call an expert
+Call your field officer if more than 20% of bolls are damaged, or if two sprays have not reduced the trap count.
